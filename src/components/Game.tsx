@@ -279,7 +279,7 @@ export function Game({ mode }: { mode: Mode }) {
                   type="button"
                   className={cls}
                   style={pieceStyle(level.board, p, off?.dx ?? 0, off?.dy ?? 0, exit)}
-                  aria-label={`${p.id === 0 ? "Pieza dorada" : `Pieza ${p.w}×${p.h}`} en columna ${p.x + 1}, fila ${p.y + 1}`}
+                  aria-label={`${p.id === 0 ? "Pieza lima" : `Pieza ${p.w}×${p.h}`} en columna ${p.x + 1}, fila ${p.y + 1}`}
                   aria-pressed={selected === p.id}
                   onPointerDown={(e) => onPointerDown(e, p.id)}
                   onPointerMove={onPointerMove}
@@ -304,7 +304,8 @@ export function Game({ mode }: { mode: Mode }) {
 
       <div>
         <div className="game-head">
-          <p className="muted">{isDaily ? "Desafío diario" : `Nivel ${level.id}`}</p>
+          <Link href={isDaily ? "/inicio" : "/levels"} className="back">← {isDaily ? "Inicio" : "Niveles"}</Link>
+          <p className="eyebrow" style={{ marginTop: "0.4rem" }}>{isDaily ? "Desafío diario" : `Nivel ${level.id}`}</p>
           <h1>{level.name}</h1>
         </div>
         <div className="meter" aria-live="polite">
@@ -378,9 +379,14 @@ function ResultDialog({ result, isDaily, onReplay }: { result: CompletionResult;
         )}
         {result.daily && <p style={{ marginTop: "0.5rem" }}>🔥 Racha: {result.daily.streak} {result.daily.streak === 1 ? "día" : "días"} (mejor: {result.daily.longestStreak})</p>}
         {result.hintReward > 0 && <p style={{ marginTop: "0.5rem" }}>💡 Ganaste {result.hintReward} {result.hintReward === 1 ? "pista" : "pistas"}.</p>}
-        {result.achievements.length > 0 && (
+        <div className="reward-strip">
+          <span className="pill">+{result.rewards.xpGained} XP</span>
+          <span className="pill">+{result.rewards.coinsGained} 🍄</span>
+        </div>
+        {result.rewards.leveledUp && <div className="levelup">⬆ ¡Subiste al nivel {result.rewards.level}!</div>}
+        {result.achievements.length + result.rewards.achievements.length > 0 && (
           <ul className="unlocks" aria-label="Logros desbloqueados">
-            {result.achievements.map((a) => (
+            {[...result.achievements, ...result.rewards.achievements].map((a) => (
               <li key={a.key}><span className="ico" aria-hidden>{a.icon}</span><span><b>{a.title}</b><br />{a.description}</span></li>
             ))}
           </ul>
@@ -389,7 +395,7 @@ function ResultDialog({ result, isDaily, onReplay }: { result: CompletionResult;
           {result.nextLevelId && <Link className="btn" href={`/play/${result.nextLevelId}`}>Siguiente nivel</Link>}
           {isDaily && <Link className="btn" href="/leaderboard?tab=daily">Ver tabla del día</Link>}
           <button className="btn ghost" onClick={onReplay}>Jugar otra vez</button>
-          <Link className="btn ghost" href="/levels">Mapa</Link>
+          <Link className="btn ghost" href="/levels">Mapa de niveles</Link>
         </div>
       </div>
     </div>

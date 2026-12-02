@@ -19,7 +19,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       await api(`/api/auth/${mode}`, { username: form.get("username"), password: form.get("password") });
       // Solo se permiten redirecciones internas (evita open redirect).
       const next = params.get("next");
-      router.push(next && next.startsWith("/") && !next.startsWith("//") ? next : "/levels");
+      router.push(next && next.startsWith("/") && !next.startsWith("//") ? next : "/inicio");
       router.refresh();
     } catch (err) {
       setError((err as Error).message);

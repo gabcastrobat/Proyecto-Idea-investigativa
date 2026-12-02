@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { Game } from "@/components/Game";
 import { getCurrentUser } from "@/lib/auth/session";
 
-export const metadata = { title: "Desafío diario — Paso de Huarong" };
+export const metadata = { title: "Desafío diario" };
 
 export default async function DailyPage() {
   const user = await getCurrentUser();

@@ -5,7 +5,7 @@ import { dailyLevel, gameDate, visibleStreak } from "@/lib/game/daily";
 import { CATEGORIES, LEVELS, isUnlocked } from "@/lib/game/levels";
 import { dailyLeaderboard, progressFor } from "@/lib/queries";
 
-export const metadata = { title: "Niveles — Paso de Huarong" };
+export const metadata = { title: "Paso de Huarong" };
 
 export default async function LevelsPage() {
   const user = await getCurrentUser();
@@ -23,7 +23,8 @@ export default async function LevelsPage() {
     <div className="wrap">
       <div className="page-head">
         <div>
-          <h1>Mapa de niveles</h1>
+          <Link href="/arcade" className="back">← Juegos</Link>
+          <h1>Paso de Huarong</h1>
           <p className="muted">{completed.size} de {LEVELS.length} niveles completados, {totalStars} de {LEVELS.length * 3} estrellas</p>
         </div>
         {current && <Link className="btn" href={`/play/${current}`}>Continuar en el nivel {current}</Link>}
@@ -72,7 +73,7 @@ export default async function LevelsPage() {
           </section>
         );
       })}
-      <div style={{ height: "4rem" }} />
+      <div style={{ height: "1rem" }} />
     </div>
   );
 }

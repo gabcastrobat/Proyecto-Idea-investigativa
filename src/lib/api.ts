@@ -45,6 +45,11 @@ export const startAttemptSchema = z.union([
 
 export const friendSchema = z.object({ username: usernameSchema });
 
+export const gameSchema = z.object({ game: z.enum(["bloques", "pulso", "tubos"]) });
+export const finishRunSchema = z.object({ score: z.number().int().min(0).max(1_000_000).optional(), won: z.boolean().optional() });
+export const questionSchema = z.object({ runId: z.uuid().optional() });
+export const answerSchema = z.object({ serveId: z.uuid(), choice: z.number().int().min(-1).max(3) }); // -1 = se acabó el tiempo
+
 /** Rechaza peticiones cuyo Origin no sea este mismo sitio y exige JSON. */
 function assertSameOrigin(req: Request) {
   const origin = req.headers.get("origin");

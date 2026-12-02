@@ -47,3 +47,15 @@ export const playBlocked = () => tone(110, 0, 0.12, "sine", 0.3);
 export const playHint = () => { tone(660, 0, 0.15, "sine", 0.15); tone(880, 0.1, 0.2, "sine", 0.12); };
 /** Arpegio de victoria. */
 export const playWin = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.35, "triangle", 0.2));
+
+// ---------- Minijuegos y preguntas ----------
+export const playPop = () => tone(520, 0, 0.07, "square", 0.08);
+export const playClear = (lines = 1) => [660, 784, 988, 1175].slice(0, 1 + Math.min(3, lines)).forEach((f, i) => tone(f, i * 0.06, 0.18, "triangle", 0.16));
+export const playJump = () => tone(440, 0, 0.1, "square", 0.06);
+export const playLose = () => [330, 262, 196].forEach((f, i) => tone(f, i * 0.12, 0.25, "sawtooth", 0.08));
+export const playCorrect = () => { tone(784, 0, 0.12, "triangle", 0.18); tone(1175, 0.1, 0.25, "triangle", 0.16); };
+export const playWrong = () => tone(150, 0, 0.3, "sawtooth", 0.12);
+export const playPour = () => [380, 420, 470].forEach((f, i) => tone(f, i * 0.05, 0.08, "sine", 0.12));
+export const vibrate = (ms: number | number[]) => {
+  try { if (!muted && typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(ms); } catch { /* sin vibración */ }
+};
