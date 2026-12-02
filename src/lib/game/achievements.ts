@@ -11,6 +11,10 @@ export interface AchievementDef {
   icon: string;
   /** Pistas que regala al desbloquearse. */
   rewardHints: number;
+  /** Esporas que regala al desbloquearse. */
+  rewardCoins?: number;
+  /** Sección donde se muestra. */
+  group?: "huarong" | "arcade" | "saber";
 }
 
 const categoryAch = (c: Exclude<Category, "diario" | "tutorial">, title: string, icon: string): AchievementDef => ({
@@ -36,6 +40,17 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { key: "daily_first", title: "Hábito", description: "Completa tu primer desafío diario.", icon: "📅", rewardHints: 1 },
   { key: "streak_3", title: "En racha", description: "Completa el desafío diario 3 días seguidos.", icon: "🔥", rewardHints: 1 },
   { key: "streak_7", title: "Imparable", description: "Completa el desafío diario 7 días seguidos.", icon: "🌋", rewardHints: 3 },
+  // ----- Plataforma: arcade y preguntas Saber -----
+  { key: "saber_first", group: "saber", title: "Primera chispa", description: "Responde bien tu primera pregunta tipo Saber.", icon: "🔬", rewardHints: 0, rewardCoins: 10 },
+  { key: "saber_10", group: "saber", title: "Mente curiosa", description: "Acierta 10 preguntas tipo Saber.", icon: "🧬", rewardHints: 1, rewardCoins: 20 },
+  { key: "saber_50", group: "saber", title: "Científico en formación", description: "Acierta 50 preguntas tipo Saber.", icon: "🧪", rewardHints: 2, rewardCoins: 60 },
+  { key: "saber_all_comp", group: "saber", title: "Tres competencias", description: "Acierta al menos 3 preguntas de cada competencia: uso, explicación e indagación.", icon: "🧭", rewardHints: 1, rewardCoins: 40 },
+  { key: "revive_first", group: "arcade", title: "Segunda vida", description: "Responde bien una pregunta para seguir jugando después de perder.", icon: "💚", rewardHints: 0, rewardCoins: 15 },
+  { key: "explorer", group: "arcade", title: "Explorador", description: "Juega una partida de cada minijuego arcade.", icon: "🗺️", rewardHints: 1, rewardCoins: 20 },
+  { key: "bloques_1500", group: "arcade", title: "Arquitecto de musgo", description: "Haz 1500 puntos en Bloques Musgo.", icon: "🟩", rewardHints: 1, rewardCoins: 30 },
+  { key: "pulso_300", group: "arcade", title: "Al ritmo del pulso", description: "Recorre 300 m en Pulso Neón.", icon: "⚡", rewardHints: 1, rewardCoins: 30 },
+  { key: "tubos_10", group: "arcade", title: "Alquimista", description: "Supera el nivel 10 de Tubos de Ensayo.", icon: "⚗️", rewardHints: 1, rewardCoins: 30 },
+  { key: "level_5", group: "arcade", title: "Musgo vivo", description: "Llega al nivel 5 de experiencia.", icon: "🌿", rewardHints: 1, rewardCoins: 25 },
 ];
 
 export const ACHIEVEMENT_MAP = new Map(ACHIEVEMENTS.map((a) => [a.key, a]));
@@ -68,5 +83,30 @@ export function earnedAchievements(s: ProgressSnapshot): string[] {
   if (s.dailyCount >= 1) out.push("daily_first");
   if (s.streak >= 3) out.push("streak_3");
   if (s.streak >= 7) out.push("streak_7");
+  return out;
+}
+
+export interface PlatformSnapshot {
+  correctTotal: number;
+  correctByCompetency: Record<string, number>;
+  revivesUsed: number;
+  gamesPlayed: Set<string>;
+  bestScores: Record<string, number>;
+  level: number;
+}
+
+/** Logros que no dependen de Huarong (arcade, preguntas, nivel). */
+export function platformAchievements(s: PlatformSnapshot): string[] {
+  const out: string[] = [];
+  if (s.correctTotal >= 1) out.push("saber_first");
+  if (s.correctTotal >= 10) out.push("saber_10");
+  if (s.correctTotal >= 50) out.push("saber_50");
+  if (["uso", "explicacion", "indagacion"].every((k) => (s.correctByCompetency[k] ?? 0) >= 3)) out.push("saber_all_comp");
+  if (s.revivesUsed >= 1) out.push("revive_first");
+  if (["bloques", "pulso", "tubos"].every((g) => s.gamesPlayed.has(g))) out.push("explorer");
+  if ((s.bestScores.bloques ?? 0) >= 1500) out.push("bloques_1500");
+  if ((s.bestScores.pulso ?? 0) >= 300) out.push("pulso_300");
+  if ((s.bestScores.tubos ?? 0) >= 10) out.push("tubos_10");
+  if (s.level >= 5) out.push("level_5");
   return out;
 }

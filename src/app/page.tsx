@@ -1,41 +1,44 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BoardView } from "@/components/BoardView";
 import { getCurrentUser } from "@/lib/auth/session";
-import { LEVELS } from "@/lib/game/levels";
+import { APP_NAME } from "@/lib/brand";
+
+// Patrón pixelado 8×8 (l = lima, m = musgo).
+const ART = [
+  "l.m....l", ".llm..m.", "..l.ll..", "m..lmm.l", ".ll..lm.", "l.mm.l..", "..l.m.ll", "m...l..m",
+].join("");
+
+const FEATURES = [
+  { ico: "🎮", title: "Tres minijuegos y un clásico", text: "Bloques, un runner de ritmo, tubos de colores y el Paso de Huarong." },
+  { ico: "🔬", title: "Preguntas tipo Saber 11", text: "Si pierdes, una pregunta de Ciencias Naturales te devuelve al juego." },
+  { ico: "🌱", title: "Sube de nivel cada día", text: "XP, esporas, rachas, misiones diarias, logros y ranking con tus amigos." },
+];
 
 export default async function Home() {
-  if (await getCurrentUser().catch(() => null)) redirect("/levels");
-  const classic = LEVELS.find((l) => l.slug === "c1")!;
+  if (await getCurrentUser().catch(() => null)) redirect("/inicio");
   return (
-    <div className="wrap">
-      <section className="hero">
-        <div>
-          <h1>Saca la pieza dorada por la ranura</h1>
-          <p>
-            Klotski es un rompecabezas chino de bloques deslizantes. Mueve las piezas de madera, abre camino y lleva el
-            bloque grande hasta la salida con la menor cantidad de movimientos.
-          </p>
+    <div className="wrap landing">
+      <section className="landing-hero">
+        <div className="stack">
+          <p className="eyebrow">Plataforma gamificada · Saber 11</p>
+          <h1>Juega. Pierde. <em>Aprende</em>. Vuelve a jugar.</h1>
+          <p>{APP_NAME} convierte la preparación de Ciencias Naturales en partidas cortas: cada vez que pierdes, una pregunta tipo ICFES te da otra oportunidad.</p>
           <div className="actions">
-            <Link href="/register" className="btn">Crear cuenta y jugar</Link>
-            <Link href="/login" className="btn ghost">Ya tengo cuenta</Link>
+            <Link href="/register" className="btn big">Crear cuenta gratis</Link>
+            <Link href="/login" className="btn ghost big">Ya tengo cuenta</Link>
           </div>
         </div>
-        <BoardView board={classic.board} pieces={classic.pieces} label="Tablero clásico Huarong Dao" />
+        <div className="pixel-art" aria-hidden>
+          {[...ART].map((c, i) => <span key={i} className={c === "l" ? "l" : c === "m" ? "m" : ""} />)}
+        </div>
       </section>
-      <section className="facts">
-        <div>
-          <h2>23 niveles con dificultad medida</h2>
-          <p>Del tutorial de un movimiento al tablero de 150. Cada óptimo lo calcula un solver, así que las estrellas son justas.</p>
-        </div>
-        <div>
-          <h2>Un desafío nuevo cada día</h2>
-          <p>Todos juegan el mismo tablero. Complétalo días seguidos para mantener la racha y subir en la tabla del día.</p>
-        </div>
-        <div>
-          <h2>Logros y pistas que se ganan</h2>
-          <p>Resuelve sin ayuda para ganar pistas. Compite con amigos por estrellas y puntaje.</p>
-        </div>
+      <section className="features">
+        {FEATURES.map((f) => (
+          <div className="feat" key={f.title}>
+            <span className="ico" aria-hidden>{f.ico}</span>
+            <div><h3>{f.title}</h3><p>{f.text}</p></div>
+          </div>
+        ))}
       </section>
     </div>
   );

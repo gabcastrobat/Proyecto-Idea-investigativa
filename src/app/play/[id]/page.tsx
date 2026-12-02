@@ -3,6 +3,8 @@ import { Game } from "@/components/Game";
 import { getCurrentUser } from "@/lib/auth/session";
 import { LEVELS } from "@/lib/game/levels";
 
+export const metadata = { title: "Paso de Huarong" };
+
 export default async function PlayPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const levelId = Number(id);

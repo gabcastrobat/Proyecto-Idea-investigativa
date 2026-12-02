@@ -24,6 +24,8 @@ export interface SessionUser {
   currentStreak: number;
   longestStreak: number;
   lastDailyDate: string | null;
+  xp: number;
+  coins: number;
 }
 
 export async function createSession(userId: number): Promise<void> {
@@ -56,6 +58,8 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
       currentStreak: schema.users.currentStreak,
       longestStreak: schema.users.longestStreak,
       lastDailyDate: schema.users.lastDailyDate,
+      xp: schema.users.xp,
+      coins: schema.users.coins,
     })
     .from(schema.sessions)
     .innerJoin(schema.users, eq(schema.users.id, schema.sessions.userId))

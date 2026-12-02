@@ -1,6 +1,6 @@
 /** Consultas de lectura que usan las páginas (componentes de servidor). */
 import "server-only";
-import { asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { gameDate } from "@/lib/game/daily";
 
@@ -57,5 +57,32 @@ export async function dailyLeaderboard(date = gameDate()) {
     .innerJoin(schema.users, eq(schema.users.id, d.userId))
     .where(eq(d.date, date))
     .orderBy(desc(d.score), asc(d.timeMs))
+    .limit(50);
+}
+
+/** Ranking por experiencia total (toda la plataforma). */
+export async function xpLeaderboard(onlyUserIds?: number[]) {
+  const db = await getDb();
+  const u = schema.users;
+  return db
+    .select({ userId: u.id, username: u.username, xp: u.xp })
+    .from(u)
+    .where(onlyUserIds ? inArray(u.id, onlyUserIds) : sql`${u.xp} > 0`)
+    .orderBy(desc(u.xp), asc(u.username))
+    .limit(50);
+}
+
+/** Mejor marca de cada jugador en un minijuego arcade. */
+export async function arcadeLeaderboard(game: string) {
+  const db = await getDb();
+  const r = schema.arcadeRuns;
+  const best = sql<number>`max(${r.score})::int`;
+  return db
+    .select({ userId: r.userId, username: schema.users.username, best })
+    .from(r)
+    .innerJoin(schema.users, eq(schema.users.id, r.userId))
+    .where(and(eq(r.game, game), sql`${r.score} > 0`))
+    .groupBy(r.userId, schema.users.username)
+    .orderBy(desc(best))
     .limit(50);
 }

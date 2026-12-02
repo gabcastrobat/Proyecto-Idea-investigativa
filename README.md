@@ -1,4 +1,27 @@
-# Paso de Huarong: Klotski con gamificación
+# Musgo: plataforma gamificada para el Saber 11
+
+Plataforma web pensada para celular que mezcla minijuegos con preguntas tipo **Saber 11 de Ciencias Naturales**. Cuando pierdes en un juego, una pregunta te da otra oportunidad. Incluye el clásico **Paso de Huarong** (Klotski), progreso guardado en **Neon (PostgreSQL serverless)** y despliegue en **Vercel**.
+
+## Qué trae
+
+| Módulo | Cómo funciona |
+|---|---|
+| **Bloques Musgo** | Puzzle 8×8: arrastras piezas, limpias filas y columnas, encadenas combos. Pierdes cuando ninguna pieza cabe. |
+| **Pulso Neón** | Runner de un toque a 128 BPM: saltas púas y subes a bloques; la velocidad crece con la distancia. |
+| **Tubos de Ensayo** | Ordenar líquidos por color con límite de movimientos. Los niveles se generan con semilla y un solucionador garantiza que tengan solución. |
+| **Paso de Huarong** | El Klotski original con 23 niveles, desafío diario y pistas. |
+| **Reto Saber 11** | Rondas de 5 preguntas. La selección es **adaptativa**: prioriza la competencia con menor acierto y ajusta la dificultad al nivel del estudiante (idea de la Zona de Desarrollo Próximo). |
+| **Segunda oportunidad** | Al perder en un juego arcade aparece una pregunta (60 s). Si aciertas, sigues donde quedaste (máximo 2 por partida); si no, ves la explicación. |
+| **Gamificación** | XP y niveles con rangos (Espora → Guardián del Bosque), esporas 🍄 canjeables por pistas, misiones diarias con recompensa, 24 logros, rachas y ranking por nivel, por juego y entre amigos. |
+| **Diagnóstico** | Acierto por competencia (uso del conocimiento, explicación, indagación) y por componente (biológico, químico, físico, CTS). Cada respuesta queda registrada en `quiz_answers`, útil como "registro log" de la metodología. |
+
+**Anti-trampa en lo nuevo:** la respuesta correcta nunca viaja al navegador antes de responder (`quiz_serves`); cada pregunta y cada partida se cierran una sola vez; el servidor mide el tiempo de cada partida y rechaza puntajes imposibles para ese tiempo.
+
+**Diseño:** paleta *Cyber Moss* (`#1A1A1A`, `#D7FF44`, `#386641`, `#F2F2F2`), Space Grotesk + Atkinson Hyperlegible, barra de navegación inferior en celular, hojas modales y se puede instalar como app (manifest). El nombre se cambia en `src/lib/brand.ts`.
+
+---
+
+## Paso de Huarong (documentación original)
 
 Juego web de bloques deslizantes inspirado en Klotski (Huarong Dao). Mueves piezas de madera para sacar la pieza dorada por la ranura de abajo con la menor cantidad de movimientos. Incluye login, progreso guardado en **Neon (PostgreSQL serverless)** y está listo para desplegar en **Vercel**.
 
@@ -109,10 +132,14 @@ src/
                  scoring.ts · achievements.ts · daily.ts · service.ts (lógica del servidor)
   lib/auth/      session.ts (sesiones) · throttle.ts (anti fuerza bruta)
   lib/db/        schema.ts (tablas) · index.ts (Neon o PGlite)
+  lib/arcade/    blocks.ts · tubes.ts (reglas puras de los minijuegos)
+  lib/saber/     questions.ts (banco de preguntas + selección adaptativa, solo servidor)
+  lib/platform/  service.ts (partidas arcade, preguntas, XP, misiones, tienda, logros)
+  lib/progress.ts  niveles, rangos, recompensas y límites anti-trampa
   lib/api.ts     validación zod, CSRF, manejo de errores
   app/api/       auth/{register,login,logout} · attempts · attempts/[id]/{hint,complete} · friends
   app/           páginas: portada, login, registro, levels, play/[id], daily, leaderboard, achievements
-  components/    Game.tsx (tablero interactivo), BoardView, Header…
+  components/    Game.tsx (Huarong), arcade/ (Bloques, Pulso, Tubos, ReviveSheet), QuizCard, SaberPractice…
   proxy.ts       redirección de rutas protegidas
 drizzle/         migraciones SQL
 scripts/         generate-levels.ts · smoke.ts

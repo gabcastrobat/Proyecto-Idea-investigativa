@@ -18,6 +18,8 @@ import { type Action, IllegalMoveError, type Move, replay } from "./engine";
 import { LEVELS, type Level, getLevel } from "./levels";
 import { scoreFor, starsFor } from "./scoring";
 import { nextHint } from "./solver";
+import { klotskiReward } from "@/lib/progress";
+import { type RewardSummary, reward } from "@/lib/platform/service";
 
 const MAX_STORED_HINTS = 15;
 
@@ -127,6 +129,7 @@ export interface CompletionResult {
   hintReward: number;
   nextLevelId: number | null;
   daily: { date: string; streak: number; longestStreak: number } | null;
+  rewards: RewardSummary;
 }
 
 export async function completeAttempt(user: SessionUser, attemptId: string, actions: Action[]): Promise<CompletionResult> {
@@ -258,5 +261,7 @@ export async function completeAttempt(user: SessionUser, attemptId: string, acti
   }
 
   const nextLevelId = !attempt.dailyDate && LEVELS.some((l) => l.id === level.id + 1) ? level.id + 1 : null;
-  return { stars, score, moves, optimal: level.optimal, timeMs, hintsUsed, undoCount: result.undoCount, records, achievements, hintTokens, hintReward, nextLevelId, daily };
+  const prize = klotskiReward(attempt.dailyDate ? 3 : stars, !!attempt.dailyDate);
+  const rewards = await reward(user.id, prize.xp, prize.coins);
+  return { stars, score, moves, optimal: level.optimal, timeMs, hintsUsed, undoCount: result.undoCount, records, achievements, hintTokens, hintReward, nextLevelId, daily, rewards };
 }

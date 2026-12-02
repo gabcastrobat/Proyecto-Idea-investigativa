@@ -9,7 +9,7 @@ export function confetti() {
   document.body.appendChild(canvas);
   const c = canvas.getContext("2d")!;
   c.scale(dpr, dpr);
-  const colors = ["#e0a93b", "#dcb582", "#f2ebdd", "#a8741c", "#7e5230"];
+  const colors = ["#d7ff44", "#386641", "#f2f2f2", "#b8dc2c", "#4b7d55"];
   const parts = Array.from({ length: 140 }, () => ({
     x: innerWidth / 2 + (Math.random() - 0.5) * 120,
     y: innerHeight * 0.55,
